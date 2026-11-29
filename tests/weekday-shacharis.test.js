@@ -139,7 +139,7 @@ async function main() {
   ]) assert.equal(chanukah.unit.isChanukahNight(new Date(date + 'T12:00:00Z')), expected, date + ' evening');
   const visible = f => f.state.shabbos.filter(r => !r.hiddenByMode);
   assert.equal(visible(chanukah).filter(r => r.label === 'מעריב נוסף' && r.time === '5:15').length, 0, 'Friday and Motzaei Shabbos excluded from additional Maariv');
-  assert.equal(visible(chanukah).filter(r => r.label === 'מנחה נוספת' && r.time === '3:00').length, 1);
+  assert.equal(visible(chanukah).filter(r => r.label === 'מנחה א׳' && r.time === '3:00').length, 1);
   assert.ok(!visible(chanukah).some(r => r.label === 'לקראת שבת'));
   assert.equal(visible(chanukah).find(r => r.label === 'מנחה / קבלת שבת').time, '4:10', 'Regular Friday Mincha preserved');
   assert.equal(visible(chanukah).find(r => r.label === 'מנחה').time, '3:45', 'Shabbos Mincha preserved');

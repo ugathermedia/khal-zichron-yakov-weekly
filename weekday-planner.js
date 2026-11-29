@@ -117,7 +117,7 @@
         }
       });
       const mincha = state.shabbos.findIndex((r, i) => i < morning && !r.section && !r.hiddenByMode && /^מנחה/.test(r.label || ''));
-      if (mincha >= 0) state.shabbos.splice(mincha, 0, row('מנחה נוספת', '3:00'));
+      if (mincha >= 0) state.shabbos.splice(mincha, 0, row('מנחה א׳', '3:00'));
     }
   }
 

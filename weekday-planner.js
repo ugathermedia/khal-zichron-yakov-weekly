@@ -109,7 +109,8 @@
     const row = (label, time) => ({ label, time, source: 'Chanukah additional minyan', chanukahOwned: true, modeOwned: true });
     const morning = state.shabbos.findIndex(r => !r.section && /^שחרית(?:\s|$)/.test(r.label || ''));
     if (morning < 0) return;
-    if (isChanukahNight(state.friday)) {
+    const specialFriday = ['2026-12-04', '2026-12-11'].includes(localISO(state.friday));
+    if (specialFriday || isChanukahNight(state.friday)) {
       state.shabbos.slice(0, morning).forEach(r => {
         if (/לקראת שבת/.test(r.label || '') && !r.hiddenByMode) {
           r.hiddenByMode = true;
@@ -117,7 +118,11 @@
         }
       });
       const mincha = state.shabbos.findIndex((r, i) => i < morning && !r.section && !r.hiddenByMode && /^מנחה/.test(r.label || ''));
-      if (mincha >= 0) state.shabbos.splice(mincha, 0, row('מנחה א׳', '3:00'));
+      if (mincha >= 0) {
+        const extra = row('מנחה א׳', specialFriday ? '12:30 · 3:00' : '3:00');
+        if (specialFriday) extra.emphasizedTimes = ['12:30', '3:00'];
+        state.shabbos.splice(mincha, 0, extra);
+      }
     }
   }
 
@@ -353,8 +358,8 @@
         dateKey >= '2026-12-06' && dateKey <= '2026-12-11';
       const combinedNeitz = chanukah5787 && dateKey <= '2026-12-09';
       if (chanukah5787) shacharisTimes = combinedNeitz
-        ? ['6:45', '7:30']
-        : ['6:30', neitzTiming.seasonalStart, '7:30'];
+        ? ['6:45', '7:40', ...(d.key === 'sun' ? ['8:45'] : [])]
+        : ['6:30', neitzTiming.seasonalStart, '7:35', ...(d.key === 'fri' ? ['8:45'] : [])];
       const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, neitzTiming) : null;
       if (sunday) shacharisTimes = sunday.times;
       const firstShacharis = shacharisTimes[0];
@@ -365,6 +370,7 @@
       const seasonalNeitzAdded = !!seasonalNeitz;
       const emphasizedTimes = [...new Set([
         ...(autoRc && firstShacharis !== board.shacharisA ? [firstShacharis] : []),
+        ...(chanukah5787 ? shacharisTimes.filter(t => !(d.key === 'sun' && t === '8:45')) : []),
         ...(sunday?.changedTimes || []),
         ...(seasonalNeitzAdded ? [seasonalNeitz] : [])
       ])];
@@ -374,13 +380,14 @@
         label: d.label,
         time: shacharisTimes,
         dayNames: [d.english],
-        reason: autoRc ? 'Rosh Chodesh' : '',
+        reason: (autoRc || (chanukah5787 && !combinedNeitz)) ? 'Rosh Chodesh' : '',
+        roshChodeshTimes: chanukah5787 && !combinedNeitz ? ['6:30'] : [],
         neitzTimes: [...new Set([...(sunday?.changedTimes || []), ...(seasonalNeitzAdded ? [seasonalNeitz] : [])])],
         emphasizedTimes,
         source: [
           autoRc ? 'Rosh Chodesh' : '',
           holiday || '',
-          !chanukah5787 && d.key === 'sun' ? 'Sunday 8:45' : '',
+          d.key === 'sun' ? 'Sunday 8:45' : '',
           chanukah5787 ? 'Chanukah 5787 schedule override' : '',
           neitzAdjusted ? 'Sunday: not earlier than 22 minutes before sea-level Neitz, rounded up to a whole minute' : '',
           seasonalNeitzAdded && !chanukah5787 ? 'Additional seasonal Neitz minyan: ' + seasonalNeitz + ', rounded to nearest :05 and at least 5 minutes from other minyanim' : '',
@@ -422,7 +429,7 @@
     state.weekday = [
       { section:true, label:'שחרית', time:'', source:'Weekday planner', weekdayPlanner:true },
       ...bundleMatchingDayRows(shacharisRows, 'Matching Shacharis times grouped'),
-      ...(shacharisRows.some(row => row.neitzTimes.length) ? [{ footnote:true, label:'*Seasonal Neitz Minyan', time:'', source:'Weekday planner', weekdayPlanner:true }] : []),
+      ...(shacharisRows.some(row => row.neitzTimes.length) ? [{ footnote:true, label:shacharisRows.some(row => row.roshChodeshTimes?.length) ? '*Neitz Minyan · **Rosh Chodesh' : '*Seasonal Neitz Minyan', time:'', source:'Weekday planner', weekdayPlanner:true }] : []),
       { section:true, label:'מנחה', time:'', source:'Weekday planner', weekdayPlanner:true },
       ...bundleMatchingDayRows(minchaRows, 'Matching Mincha times grouped'),
       { section:true, label:'מעריב', time:'', source:'Weekday planner', weekdayPlanner:true },

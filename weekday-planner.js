@@ -348,11 +348,20 @@
         shacharisTimes = String(manual.shacharisCustom).trim().split(/\s*[·,;]\s*/);
       }
       const neitzTiming = neitzMinyanTime(d.date);
-      const sunday = d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, neitzTiming) : null;
+      // One-time Chanukah 5787 schedule; retain explicit custom times.
+      const chanukah5787 = !String(manual.shacharisCustom || '').trim() &&
+        dateKey >= '2026-12-06' && dateKey <= '2026-12-11';
+      const combinedNeitz = chanukah5787 && dateKey <= '2026-12-09';
+      if (chanukah5787) shacharisTimes = combinedNeitz
+        ? ['6:45', '7:30']
+        : ['6:30', neitzTiming.seasonalStart, '7:30'];
+      const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, neitzTiming) : null;
       if (sunday) shacharisTimes = sunday.times;
       const firstShacharis = shacharisTimes[0];
       const neitzAdjusted = !!sunday?.changedTimes.length;
-      const seasonalNeitz = addSeasonalNeitzMinyan(shacharisTimes, neitzTiming);
+      const seasonalNeitz = chanukah5787
+        ? (combinedNeitz ? '6:45' : neitzTiming.seasonalStart)
+        : addSeasonalNeitzMinyan(shacharisTimes, neitzTiming);
       const seasonalNeitzAdded = !!seasonalNeitz;
       const emphasizedTimes = [...new Set([
         ...(autoRc && firstShacharis !== board.shacharisA ? [firstShacharis] : []),
@@ -371,9 +380,10 @@
         source: [
           autoRc ? 'Rosh Chodesh' : '',
           holiday || '',
-          d.key === 'sun' ? 'Sunday 8:45' : '',
+          !chanukah5787 && d.key === 'sun' ? 'Sunday 8:45' : '',
+          chanukah5787 ? 'Chanukah 5787 schedule override' : '',
           neitzAdjusted ? 'Sunday: not earlier than 22 minutes before sea-level Neitz, rounded up to a whole minute' : '',
-          seasonalNeitzAdded ? 'Additional seasonal Neitz minyan: ' + seasonalNeitz + ', rounded to nearest :05 and at least 5 minutes from other minyanim' : '',
+          seasonalNeitzAdded && !chanukah5787 ? 'Additional seasonal Neitz minyan: ' + seasonalNeitz + ', rounded to nearest :05 and at least 5 minutes from other minyanim' : '',
           hasOwn(manual,'early630') || hasOwn(manual,'extra845') || manual.shacharisCustom ? 'manual adjustment' : ''
         ].filter(Boolean).join(' · '),
         weekdayPlanner: true

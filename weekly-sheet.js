@@ -258,7 +258,7 @@
       }
       // Keep a group of minyan times together on one row, in reading order.
       const time = String(r.time || '—').split(/\s*[·,]\s*/).map(part => {
-        const text = `<bdi dir="auto">${esc(part)}${(r.neitzTimes || []).includes(part.trim()) ? '*' : ''}</bdi>`;
+        const text = `<bdi dir="auto">${esc(part)}${(r.neitzTimes || []).includes(part.trim()) ? '*' : ''}${(r.roshChodeshTimes || []).includes(part.trim()) ? '**' : ''}</bdi>`;
         return (r.emphasizedTimes || []).includes(part.trim()) ? `<strong>${text}</strong>` : text;
       }).join(', ');
       const names = r.dayNames || [];

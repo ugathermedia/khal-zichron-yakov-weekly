@@ -121,7 +121,8 @@
       if (mincha >= 0) {
         const extra = row('מנחה א׳', specialFriday ? '12:30 · 3:00' : '3:00');
         if (specialFriday) extra.emphasizedTimes = ['12:30', '3:00'];
-        state.shabbos.splice(mincha, 0, extra);
+        const plag = state.shabbos.findIndex((r, i) => i < morning && !r.section && /פלג|plag/i.test(r.label || ''));
+        state.shabbos.splice(specialFriday && plag >= 0 ? plag : mincha, 0, extra);
       }
     }
   }

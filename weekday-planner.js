@@ -361,7 +361,12 @@
       if (chanukah5787) shacharisTimes = combinedNeitz
         ? ['6:45', '7:40', ...(d.key === 'sun' ? ['8:45'] : [])]
         : ['6:30', neitzTiming.seasonalStart, '7:35', ...(d.key === 'fri' ? ['8:45'] : [])];
-      const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, neitzTiming) : null;
+      // Requested one-week correction: Dec 13 uses the nearest :05 Neitz start.
+      const sundayFiveMinute = dateKey === '2026-12-13';
+      const sundayTiming = sundayFiveMinute
+        ? { ...neitzTiming, minutes: neitzTiming.seasonalMinutes, start: neitzTiming.seasonalStart }
+        : neitzTiming;
+      const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, sundayTiming) : null;
       if (sunday) shacharisTimes = sunday.times;
       const firstShacharis = shacharisTimes[0];
       const neitzAdjusted = !!sunday?.changedTimes.length;
@@ -390,7 +395,7 @@
           holiday || '',
           d.key === 'sun' ? 'Sunday 8:45' : '',
           chanukah5787 ? 'Chanukah 5787 schedule override' : '',
-          neitzAdjusted ? 'Sunday: not earlier than 22 minutes before sea-level Neitz, rounded up to a whole minute' : '',
+          neitzAdjusted ? (sundayFiveMinute ? 'Sunday Dec 13: Neitz minus 22 minutes, rounded to nearest :05' : 'Sunday: not earlier than 22 minutes before sea-level Neitz, rounded up to a whole minute') : '',
           seasonalNeitzAdded && !chanukah5787 ? 'Additional seasonal Neitz minyan: ' + seasonalNeitz + ', rounded to nearest :05 and at least 5 minutes from other minyanim' : '',
           hasOwn(manual,'early630') || hasOwn(manual,'extra845') || manual.shacharisCustom ? 'manual adjustment' : ''
         ].filter(Boolean).join(' · '),

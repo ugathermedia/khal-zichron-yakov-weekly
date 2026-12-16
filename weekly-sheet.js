@@ -282,7 +282,9 @@
     } catch { document.getElementById('sheetHebrewDate').textContent = ''; }
     const hebrewParts = calendarInfo?.parsha?.heDateParts || mevorchim?.heDateParts;
     if (hebrewParts) document.getElementById('sheetHebrewDate').textContent = `${hebrewParts.d} ${hebrewParts.m} ${hebrewParts.y}`;
-    document.getElementById('sheetWeekOf').textContent = 'Week of ' + addDays(state.friday, 2).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    const fastSunday = localISO(state.friday) === '2026-12-18';
+    sheet.classList.toggle('teves-sunday', fastSunday);
+    document.getElementById('sheetWeekOf').textContent = fastSunday ? 'Sunday, Dec 20  ·  עשרה בטבת' : 'Week of ' + addDays(state.friday, 2).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
     document.getElementById('sheetShabbosRows').innerHTML = scheduleHTML(state.shabbos);
     document.getElementById('sheetWeekdayRows').innerHTML = scheduleHTML(state.weekday);
     document.getElementById('sheetAnnouncementContent').innerHTML = weeklyAnnouncements(draft.announcements, localISO(saturday)).map(a => `

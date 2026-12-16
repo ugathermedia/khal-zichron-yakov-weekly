@@ -97,3 +97,8 @@
 .sheet-weekday-heading{font-weight:700;letter-spacing:.015em}
 .calendar-credit{font-size:10px;color:#657181;margin:-8px 0 12px}
 .calendar-credit a{color:inherit}
+
+.teves-sunday .sheet-zmanim .sheet-zone-content{line-height:1.2}
+.teves-sunday .sheet-zmanim .sheet-section{margin-top:.32em;margin-bottom:.1em;padding-bottom:.08em}
+.teves-sunday .sheet-zmanim .sheet-row{padding:.05em 0}
+.teves-sunday #sheetWeekOf{background:#e7edf3;color:#172238;padding:.2em .45em;text-align:center}

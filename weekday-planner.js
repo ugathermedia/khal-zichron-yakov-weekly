@@ -400,14 +400,15 @@
         weekdayPlanner: true
       });
 
-      const kollel = kollelMincha(d.date, manual);
+      const fastSunday = dateKey === '2026-12-20';
+      const kollel = kollelMincha(d.date, fastSunday ? { ...manual, kollelInSession: false } : manual);
       if (d.key !== 'fri') {
-        const autoMincha = laterMincha(d.date);
+        const autoMincha = fastSunday ? '4:00' : laterMincha(d.date);
         minchaRows.push({
           label: d.label,
           dayNames: [d.english],
-          time: combinedMinchaTimes(board.minchaEarly, kollel.time, String(manual.minchaCustom || '').trim() || autoMincha, standardTimeMincha(d.date)),
-          source: 'Early Mincha fixed at ' + board.minchaEarly + ' · ' + kollel.reason + ' · ' + (manual.minchaCustom
+          time: combinedMinchaTimes(board.minchaEarly, kollel.time, String(manual.minchaCustom || '').trim() || autoMincha, fastSunday ? '' : standardTimeMincha(d.date)),
+          source: fastSunday ? 'Asarah B’Teves: 1:45 and 4:00' : 'Early Mincha fixed at ' + board.minchaEarly + ' · ' + kollel.reason + ' · ' + (manual.minchaCustom
             ? 'Manual later Mincha'
             : getMode() === 'exact'
               ? getOffset() + ' min before shkiah'
@@ -430,14 +431,32 @@
       source: 'Chanukah additional Maariv', weekdayPlanner: true
     }));
 
+    // The Sunday fast has its own block. Do not repeat it in the regular weekday rows.
+    const fastRows = [];
+    if (localISO(dates[0].date) === '2026-12-20') {
+      const z = getZmanim(dates[0].date);
+      const fastRow = (label, time) => ({ label, time, source: 'Asarah B’Teves', weekdayPlanner: true, emphasizedTimes: [time] });
+      const morning = shacharisRows.shift();
+      const afternoon = minchaRows.shift();
+      fastRows.push(
+        { ...morning, label: 'שחרית', dayNames: [] },
+        { ...afternoon, label: 'מנחה', dayNames: [], emphasizedTimes: ['4:00'] },
+        fastRow('שקיעה', fmtDateTime(z.SeaLevelSunset, 'shkiah')),
+        { ...fastRow('מעריב', ['5:05', board.maarivB, board.maarivC].filter(Boolean).join(' · ')), emphasizedTimes: ['5:05'] },
+        { footnote: true, label: 'Remember to repeat Krias Shema after Tzeis.', time: '', source: 'Asarah B’Teves', weekdayPlanner: true },
+        fastRow('צאת התענית (8.5°)', fmtDateTime(z.TzaisGeonim8Point5Degrees, 'nightfall'))
+      );
+      fastRows.unshift(fastRow('עלות השחר (16.1°)', fmtDateTime(z.Alos16Point1Degrees)));
+    }
     state.weekday = [
-      { section:true, label:'שחרית', time:'', source:'Weekday planner', weekdayPlanner:true },
+      ...fastRows,
+      { section:true, label:fastRows.length ? 'שחרית · Monday–Friday' : 'שחרית', time:'', source:'Weekday planner', weekdayPlanner:true },
       ...bundleMatchingDayRows(shacharisRows, 'Matching Shacharis times grouped'),
       ...(shacharisRows.some(row => row.neitzTimes.length) ? [{ footnote:true, label:shacharisRows.some(row => row.roshChodeshTimes?.length) ? '*Neitz Minyan · **Rosh Chodesh' : '*Seasonal Neitz Minyan', time:'', source:'Weekday planner', weekdayPlanner:true }] : []),
       { section:true, label:'מנחה', time:'', source:'Weekday planner', weekdayPlanner:true },
       ...bundleMatchingDayRows(minchaRows, 'Matching Mincha times grouped'),
       { section:true, label:'מעריב', time:'', source:'Weekday planner', weekdayPlanner:true },
-      { label:'מעריב', time:['שקיעה', board.maarivB, board.maarivC].filter(Boolean).join(' · '), source:'KZY: at shkiah + fixed minyanim', weekdayPlanner:true },
+      { label:'מעריב', ...(fastRows.length ? { dayNames: ['Monday','Thursday'] } : {}), time:['שקיעה', board.maarivB, board.maarivC].filter(Boolean).join(' · '), source:'KZY: at shkiah + fixed minyanim', weekdayPlanner:true },
       ...bundleMatchingDayRows(chanukahMaariv, 'Chanukah additional Maariv')
     ];
 

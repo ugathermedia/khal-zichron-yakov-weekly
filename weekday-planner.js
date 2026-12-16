@@ -361,12 +361,10 @@
       if (chanukah5787) shacharisTimes = combinedNeitz
         ? ['6:45', '7:40', ...(d.key === 'sun' ? ['8:45'] : [])]
         : ['6:30', neitzTiming.seasonalStart, '7:35', ...(d.key === 'fri' ? ['8:45'] : [])];
-      // Requested one-week correction: Dec 13 uses the nearest :05 Neitz start.
-      const sundayFiveMinute = dateKey === '2026-12-13';
-      const sundayTiming = sundayFiveMinute
-        ? { ...neitzTiming, minutes: neitzTiming.seasonalMinutes, start: neitzTiming.seasonalStart }
-        : neitzTiming;
-      const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, sundayTiming) : null;
+      // Sundays use the same nearest-five-minute Neitz start as the seasonal minyan.
+      const sunday = !chanukah5787 && d.key === 'sun' ? sundayNeitzLimit(shacharisTimes, {
+        ...neitzTiming, minutes: neitzTiming.seasonalMinutes, start: neitzTiming.seasonalStart
+      }) : null;
       if (sunday) shacharisTimes = sunday.times;
       const firstShacharis = shacharisTimes[0];
       const neitzAdjusted = !!sunday?.changedTimes.length;
@@ -395,7 +393,7 @@
           holiday || '',
           d.key === 'sun' ? 'Sunday 8:45' : '',
           chanukah5787 ? 'Chanukah 5787 schedule override' : '',
-          neitzAdjusted ? (sundayFiveMinute ? 'Sunday Dec 13: Neitz minus 22 minutes, rounded to nearest :05' : 'Sunday: not earlier than 22 minutes before sea-level Neitz, rounded up to a whole minute') : '',
+          neitzAdjusted ? 'Sunday: Neitz minus 22 minutes, rounded to nearest :05' : '',
           seasonalNeitzAdded && !chanukah5787 ? 'Additional seasonal Neitz minyan: ' + seasonalNeitz + ', rounded to nearest :05 and at least 5 minutes from other minyanim' : '',
           hasOwn(manual,'early630') || hasOwn(manual,'extra845') || manual.shacharisCustom ? 'manual adjustment' : ''
         ].filter(Boolean).join(' · '),
@@ -501,7 +499,7 @@
       </div>
       <div class="wp-note">Default zman: 1 Cheshvan–end of Adar; 1 Iyar–8 Av; 1 Elul–8 Tishrei. No Yom Tov. These are estimated kollel dates; override any exception below. Mincha Gedola uses the standard GRA calculation.</div>
       <div id="weekdayAdjustments"></div>
-      <div class="wp-note">Rosh Chodesh normally changes the first Shacharis from 6:45 to 6:30. On Sundays, Shacharis starts no earlier than 22 minutes before Neitz, rounded up to a whole minute, including custom times. An additional seasonal Neitz minyan qualifies when the calculated start is at least 5 minutes after an earlier minyan: normally 6:50 or later, or 6:35 or later on Rosh Chodesh. Its start is rounded to the nearest :05 and must remain at least 5 minutes from every other minyan. Matching days are bundled. The regular early minyan remains. Sunday's shifted minyan is never duplicated. Sunday, Thanksgiving, Christmas, New Year's Day, Labor Day, and Memorial Day automatically add 8:45. Any day can be manually changed for Bein Hazmanim or another special schedule.</div>
+      <div class="wp-note">Rosh Chodesh normally changes the first Shacharis from 6:45 to 6:30. Sunday’s earliest Shacharis is 22 minutes before Neitz, rounded to the nearest five minutes. An additional seasonal Neitz minyan qualifies when the calculated start is at least 5 minutes after an earlier minyan: normally 6:50 or later, or 6:35 or later on Rosh Chodesh. Its start is rounded to the nearest :05 and must remain at least 5 minutes from every other minyan. Matching days are bundled. The regular early minyan remains. Sunday's shifted minyan is never duplicated. Sunday, Thanksgiving, Christmas, New Year's Day, Labor Day, and Memorial Day automatically add 8:45. Any day can be manually changed for Bein Hazmanim or another special schedule.</div>
     `;
     const anchor = document.getElementById('scheduleModeCard') || document.getElementById('weekTitle');
     anchor.insertAdjacentElement('afterend', card);

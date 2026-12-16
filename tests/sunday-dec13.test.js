@@ -10,12 +10,12 @@ vm.runInNewContext(fixture + `
   const corrected = await runWeek({ fridayKey: '2026-12-11' });
   assert.equal(corrected.dayRow('Sunday').time, '6:50 · 7:30 · 8:45');
   assert.ok(corrected.dayRow('Sunday').neitzTimes.includes('6:50'));
-  const next = await runWeek({ fridayKey: '2026-12-18' });
-  assert.equal(next.dayRow('Sunday').time, '6:51 · 7:30 · 8:45');
+  const next = await runWeek({ fridayKey: '2027-01-08' });
+  assert.equal(next.dayRow('Sunday').time, '6:50 · 7:30 · 8:45');
   for (const day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday']) {
     assert.equal(corrected.dayRow(day).time, next.dayRow(day).time, day + ' unchanged');
   }
   assert.equal(corrected.dayRow('Friday').time, '6:45 · 6:50 · 7:30');
-  console.log('Dec 13 Sunday: 6:50 with Neitz marker; 7:30, 8:45, weekdays and other Sundays unchanged.');
+  console.log('Recurring Sunday rounding and Neitz marker verified.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
 `, { require, __dirname, console, process });

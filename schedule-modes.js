@@ -205,9 +205,17 @@
   }
 
   function applyScheduleModes() {
-    // Shabbos morning returns to 8:30 from November 21, 2026.
-    // Also correct saved 8:45 snapshots while preserving other manual times.
-    if (localISO(state.friday) >= '2026-11-20') {
+    const fridayKey = localISO(state.friday);
+    if (fridayKey >= '2027-01-01') {
+      // Beginning Shabbos Jan 2, replace the previous morning defaults only.
+      const morning = state.shabbos.findIndex(r => !r.section && r.label === 'שחרית');
+      if (morning >= 0) {
+        const shacharis = state.shabbos[morning];
+        const shiur = state.shabbos[lastIndex(state.shabbos, r => !r.section && r.label === 'שיעור', morning)];
+        if (shacharis.time === '8:30') shacharis.time = '8:45';
+        if (shiur?.time === '8:05') shiur.time = '8:20';
+      }
+    } else if (fridayKey >= '2026-11-20') {
       state.shabbos.forEach(r => {
         if (!r.section && r.label === 'שחרית' && r.time === '8:45') r.time = '8:30';
       });

@@ -268,6 +268,10 @@
       return `<div class="sheet-row"><span class="sheet-row-label ${names.length ? 'sheet-day-label' : ''}">${esc(label)}${reason}</span><span class="sheet-row-rule" aria-hidden="true"></span><span class="sheet-row-time">${time}</span></div>` + shalosh;
     }).join('');
   }
+  function weekdayHeading(date) {
+    const month = date.toLocaleDateString('en-US', { month: 'short' });
+    return 'Week of ' + month + (month === 'May' ? ' ' : '. ') + date.getDate();
+  }
   function renderSheet() {
     syncWeek();
     if (!state.friday) return;
@@ -284,7 +288,7 @@
     if (hebrewParts) document.getElementById('sheetHebrewDate').textContent = `${hebrewParts.d} ${hebrewParts.m} ${hebrewParts.y}`;
     const fastSunday = localISO(state.friday) === '2026-12-18';
     sheet.classList.toggle('teves-sunday', fastSunday);
-    document.getElementById('sheetWeekOf').textContent = fastSunday ? 'Sunday, Dec 20  ·  עשרה בטבת' : 'Week of ' + addDays(state.friday, 2).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    document.getElementById('sheetWeekOf').textContent = fastSunday ? 'Sunday, Dec 20  ·  עשרה בטבת' : weekdayHeading(addDays(state.friday, 2));
     document.getElementById('sheetShabbosRows').innerHTML = scheduleHTML(state.shabbos);
     document.getElementById('sheetWeekdayRows').innerHTML = scheduleHTML(state.weekday);
     document.getElementById('sheetAnnouncementContent').innerHTML = weeklyAnnouncements(draft.announcements, localISO(saturday)).map(a => `
